@@ -1,0 +1,33 @@
+# .github/workflows/deploy.yml
+# Workflow de Deploy e Integração Contínua para o iac-engine--stack-template
+# Este workflow consome o workflow central e reutilizável do iac-engine.
+
+name: "IaC Engine Deploy"
+
+on:
+  pull_request:
+    branches: [ main ]
+  push:
+    branches: [ main ]
+
+# Permissões necessárias para execução do fluxo de trabalho
+permissions:
+  id-token: write # <- OBRIGATÓRIO para a autenticação OIDC (OpenID Connect) com a AWS funcionar!
+  contents: read  # Permite a leitura do conteúdo do repositório para o checkout do código.
+
+jobs:
+  iac-engine:
+    # Consome o workflow reutilizável central para executar o terraform plan/apply
+    uses: govinda777/iac-engine/.github/workflows/iac-engine-reusable.yml@main
+    with:
+      # O ARN da IAM Role criada na AWS que concede as permissões à pipeline através do OIDC.
+      aws_role_arn: "arn:aws:iam::123456789012:role/iac-engine-role-substitua-meu-repo"
+
+      # Região da AWS onde a infraestrutura será criada.
+      aws_region: "us-east-1"
+
+      # Nome do bucket S3 onde o arquivo de estado (terraform.tfstate) será armazenado.
+      s3_bucket: "meu-projeto-tfstate-substitua"
+
+      # Ambiente atual de implantação (ex: dev, staging, production)
+      environment: "production"
